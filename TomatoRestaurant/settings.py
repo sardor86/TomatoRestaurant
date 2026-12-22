@@ -8,7 +8,12 @@ SECRET_KEY = CONFIG.django.secret_key
 
 DEBUG = CONFIG.django.debug
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'web',
+    '4d7b-185-139-138-130.ngrok-free.app',
+]
 
 
 INSTALLED_APPS = [
