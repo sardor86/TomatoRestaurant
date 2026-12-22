@@ -62,6 +62,19 @@ Compose starts PostgreSQL, waits for it to become healthy, applies Django migrat
 
 Visit [http://127.0.0.1:8000](http://127.0.0.1:8000). To access the admin at `/admin/`, create an administrator account with `python manage.py createsuperuser`.
 
+Without a `.env` file, Django uses a local SQLite database so the site and tests can run without PostgreSQL. With `.env` configured, set `DB_HOST` to your PostgreSQL host as described above.
+
+## Run tests
+
+After installing requirements, run the Django checks and test suite:
+
+```sh
+python manage.py check
+python manage.py test
+```
+
+The tests use Django's isolated test database and cover reservations, contact form validation, account registration and login, shop ratings, and blog comments.
+
 ## Main routes
 
 | Path | Page |

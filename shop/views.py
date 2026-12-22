@@ -1,5 +1,5 @@
 from django.core.handlers.wsgi import WSGIRequest
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 
 from base.models import MenuModel, MenuGroupModel
 from .forms import RatingForm
@@ -31,12 +31,12 @@ def shop_group_page(request: WSGIRequest, group_id: int):
 def meal_info_page(request: WSGIRequest, meal_id: int, error=None):
     ratings = Rating.objects.filter(meal=meal_id).all()
     contex: dict = {
-        'meal': MenuModel.objects.filter(id=meal_id).only('id',
+        'meal': get_object_or_404(MenuModel.objects.only('id',
                                                           'title',
                                                           'price',
                                                           'image',
                                                           'description',
-                                                          'full_description').first(),
+                                                          'full_description'), id=meal_id),
         'images': Images.objects.filter(meal=meal_id),
         'ratings': ratings,
         'error': error

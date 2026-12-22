@@ -1,5 +1,5 @@
-Django~=4.2.7
+Django>=5.2,<6.0
 environs~=9.5.0
 marshmallow<4
 psycopg2-binary~=2.9.9
-Pillow~=10.1.0
+Pillow>=11.3,<13

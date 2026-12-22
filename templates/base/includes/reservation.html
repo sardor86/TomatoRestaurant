@@ -9,12 +9,13 @@
             </div>
         </div>
         <div class="reservation-form wow fadeInUp">
-            <form action="php/reservation.php" id="reservationform" method="POST">
+            <form action="{% url 'reservation' %}" id="reservationform" method="POST">
+                {% csrf_token %}
                 <div class="row">
                     <div class="col-md-4 col-sm-6">
                         <div class="form-group">
                             <label for="datepicker">Date</label>
-                            <input type="text" name="date" class="form-control" id="datepicker" placeholder="Pick a date" title="Please choose a date" required>
+                            <input type="datetime-local" name="date_time" class="form-control" id="datepicker" required>
                             <i class="fa fa-calendar-o"></i>
                         </div>
                     </div>
@@ -28,7 +29,6 @@
                     <div class="col-md-4 col-sm-6">
                         <div class="form-group">
                             <label for="timepicker">Time</label>
-                            <input type="text" class="form-control" id="timepicker" name="time" placeholder="Pick a time" title="Choose Preferred Time" required>
                             <i class="fa fa-clock-o"></i>
                         </div>
                     </div>
@@ -42,14 +42,14 @@
                     <div class="col-md-4 col-sm-6">
                         <div class="form-group">
                             <label for="guests">Guests</label>
-                            <input class="form-control" type="number" id="guests" name="guests" placeholder="How many of you?" title="Please enter number of guests" required>
+                            <input class="form-control" type="number" id="guests" name="guest" min="1" placeholder="How many of you?" title="Please enter number of guests" required>
                             <i class="fa fa-user"></i>
                         </div>
                     </div>
                     <div class="col-md-4 col-sm-6">
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input type="text" class="form-control" id="phone" name="phone" placeholder="Enter your Phone Number" title="Please enter your phone number" required>
+                            <input type="number" class="form-control" id="phone" name="phone" min="1" placeholder="Enter your Phone Number" title="Please enter your phone number" required>
                             <i class="fa fa-phone"></i>
                         </div>
                     </div>

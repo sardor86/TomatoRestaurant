@@ -29,13 +29,13 @@ def load_config(path: str) -> Config:
 
     return Config(
                   django=Django(
-                      secret_key=env.str('SECRET_KEY'),
-                      debug=env.bool('DEBUG')
+                      secret_key=env.str('SECRET_KEY', 'django-insecure-local-development-key'),
+                      debug=env.bool('DEBUG', True)
                   ),
                   db=DataBase(
-                      db_name=env.str('POSTGRES_DB'),
-                      user=env.str('POSTGRES_USER'),
-                      password=env.str('POSTGRES_PASSWORD'),
-                      host=env.str('DB_HOST')
+                      db_name=env.str('POSTGRES_DB', 'django_db'),
+                      user=env.str('POSTGRES_USER', 'django'),
+                      password=env.str('POSTGRES_PASSWORD', 'django'),
+                      host=env.str('DB_HOST', '')
                   )
               )

@@ -1,7 +1,8 @@
 from django.shortcuts import render
 from django.core.handlers.wsgi import WSGIRequest
 from django.contrib.auth import authenticate, login, get_user_model
-from django.db.models import Q
+from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
 from .forms import UserRegisterForm, UserLoginForm
 
@@ -22,6 +23,7 @@ def user_account(request: WSGIRequest):
                   contex)
 
 
+@require_POST
 def user_register(request: WSGIRequest):
     contex: dict = {}
 
@@ -32,34 +34,31 @@ def user_register(request: WSGIRequest):
             user_data = form.cleaned_data
             email = user_data['email']
             username = user_data['username']
-            check_email_username = User.objects.filter(Q(email=email) | Q(username=username)).first()
-            if not check_email_username:
-                password = user_data['password1']
-                if password == user_data['password2'] and len(password) >= 8:
-                    user = form.save(commit=False)
-                    user.username = username
-                    user.is_active = True
-                    user.set_password(password)
-                    user.save()
-
-                    auth_user = authenticate(request, username=username, password=password)
-                    login(request, auth_user)
-
-                    return render(request,
-                                  'user/templates/success.html')
-                else:
-                    contex['register_error'] = 'password is incorrect'
+            if User.objects.filter(username=username).exists():
+                contex['register_error'] = 'username is already registered'
+            elif User.objects.filter(email__iexact=email).exists():
+                contex['register_error'] = 'email is already registered'
             else:
-                contex['register_error'] = 'email is incorrect'
+                user = form.save(commit=False)
+                user.username = username
+                user.email = email
+                user.is_active = True
+                user.save()
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                return render(request, 'user/templates/success.html')
         else:
-            contex['register_error'] = 'form is invalid'
+            if User.objects.filter(username=request.POST.get('username', '')).exists():
+                contex['register_error'] = 'username is already registered'
+            elif User.objects.filter(email__iexact=request.POST.get('email', '')).exists():
+                contex['register_error'] = 'email is already registered'
+            else:
+                contex['register_error'] = 'form is invalid'
 
-        return render(request,
-                      'user/templates/login_register.html',
-                      contex,
-                      status=400)
+        return render(request, 'user/templates/login_register.html', contex, status=400)
+    return render(request, 'user/templates/login_register.html', contex, status=405)
 
 
+@require_POST
 def user_login(request: WSGIRequest):
     contex: dict = {}
 
@@ -72,19 +71,12 @@ def user_login(request: WSGIRequest):
             username = user_data['username']
             password = user_data['password']
 
-            check_email = User.objects.filter(username=username).first()
-
-            if check_email:
-                auth_user = authenticate(request, username=username, password=password)
-                if auth_user:
-                    login(request, auth_user)
-                    return render(request,
-                                  'user/templates/success.html',
-                                  contex)
-                else:
-                    contex['login_error'] = 'password is incorrect'
+            auth_user = authenticate(request, username=username, password=password)
+            if auth_user:
+                login(request, auth_user)
+                return render(request, 'user/templates/success.html', contex)
             else:
-                contex['login_error'] = 'email is not registered'
+                contex['login_error'] = 'username or password is incorrect'
         else:
             contex['login_error'] = 'form is invalid'
 
@@ -92,4 +84,5 @@ def user_login(request: WSGIRequest):
                       'user/templates/login_register.html',
                       contex,
                       status=400)
+    return render(request, 'user/templates/login_register.html', contex, status=405)
 
